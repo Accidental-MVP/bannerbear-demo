@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bannerbear — Role-Aware Onboarding</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFD000;
+    --yellow-dark: #E6BB00;
+    --green: #4CAF7D;
+    --green-dark: #3a9e6b;
+    --black: #1a1a1a;
+    --gray: #f5f5f0;
+    --gray-mid: #e8e8e0;
+    --text-muted: #888;
+    --marketer-accent: #FF6B35;
+    --developer-accent: #2563EB;
+    --founder-accent: #7C3AED;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: #fafaf7; color: var(--black); }
+
+  /* ── IMPACT BAR ── */
+  .impact-bar {
+    background: var(--black);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .impact-bar .label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 8px;
+  }
+  .impact-metrics {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .metric { text-align: left; }
+  .metric .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: white;
+    line-height: 1;
+  }
+  .metric .desc { font-size: 12px; color: #888; margin-top: 3px; }
+  .metric .arrow { color: var(--green); font-size: 11px; font-weight: 700; }
+  .impact-bar .built-by {
+    font-size: 12.5px;
+    color: #555;
+    text-align: right;
+  }
+  .impact-bar .built-by strong { color: var(--yellow); display: block; font-size: 14px; margin-bottom: 2px; }
+
+  /* ── HEADER ── */
+  .demo-header {
+    background: var(--yellow);
+    padding: 44px 24px 38px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .demo-header::after {
+    content: '';
+    position: absolute;
+    bottom: -2px; left: 0; right: 0;
+    height: 36px;
+    background: #fafaf7;
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  .demo-header .tag {
+    display: inline-block;
+    background: var(--black);
+    color: var(--yellow);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .demo-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 4vw, 36px);
+    font-weight: 800;
+    color: var(--black);
+    max-width: 640px;
+    margin: 0 auto 12px;
+    line-height: 1.15;
+  }
+  .demo-header p {
+    max-width: 500px;
+    margin: 0 auto;
+    font-size: 14.5px;
+    color: #444;
+    line-height: 1.6;
+  }
+
+  /* ── CONTAINER ── */
+  .container { max-width: 920px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ── STEP LABELS ── */
+  .step-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 36px 0 12px;
+  }
+  .step-num {
+    width: 30px; height: 30px;
+    background: var(--black);
+    color: var(--yellow);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .step-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
+  .step-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── CALLOUT ── */
+  .callout {
+    display: flex;
+    gap: 10px;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .callout.problem { background: #fff3f0; border-left: 3px solid #FF6B35; color: #7a3020; }
+  .callout.fix { background: #f0fff6; border-left: 3px solid var(--green); color: #1a5c35; }
+  .callout-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── CARD ── */
+  .card {
+    background: white;
+    border-radius: 14px;
+    border: 1.5px solid var(--gray-mid);
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  }
+
+  /* ── SIGNUP ── */
+  .signup-wrap { display: flex; min-height: 380px; }
+  .signup-left { flex: 1; padding: 36px; border-right: 1.5px solid var(--gray-mid); }
+  .signup-right {
+    width: 300px;
+    background: var(--yellow);
+    display: flex; align-items: center; justify-content: center;
+    padding: 28px;
+    flex-direction: column; gap: 12px;
+  }
+  .bear-logo { font-size: 52px; }
+  .signup-right h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; text-align: center; }
+  .signup-right p { font-size: 12.5px; text-align: center; color: #555; line-height: 1.5; }
+  .signup-left h2 { font-family: 'Syne', sans-serif; font-size: 21px; font-weight: 800; margin-bottom: 4px; }
+  .free-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--green-dark); font-weight: 500; margin-bottom: 20px; }
+  .free-badge::before { content: '✓'; font-weight: 700; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: #333; }
+  .form-group input, .form-group select {
+    width: 100%; padding: 9px 12px;
+    border: 1.5px solid #ddd; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 13.5px;
+    color: var(--black); background: white; transition: border-color 0.2s;
+    appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--black); }
+  .form-group .hint { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .role-highlight {
+    background: #fffbea; border: 1.5px dashed var(--yellow-dark);
+    border-radius: 8px; padding: 9px 13px; margin-bottom: 14px;
+    font-size: 12px; color: #7a6000;
+  }
+  .role-highlight strong { display: block; margin-bottom: 2px; color: var(--black); font-size: 12.5px; }
+  .btn-primary {
+    width: 100%; padding: 12px;
+    background: var(--green); color: white;
+    border: none; border-radius: 10px;
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: background 0.2s, transform 0.1s; margin-top: 4px;
+  }
+  .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+  /* ── ROLE SWITCHER ── */
+  .role-switcher-wrap { text-align: center; margin-bottom: 16px; }
+  .role-switcher-wrap p { font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px; }
+  .role-switcher {
+    display: inline-flex; background: var(--gray);
+    border: 1.5px solid var(--gray-mid); border-radius: 40px; padding: 4px; gap: 3px;
+  }
+  .role-btn {
+    padding: 7px 20px; border-radius: 32px; border: none;
+    background: transparent; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; color: #666;
+  }
+  .role-btn.active { background: white; color: var(--black); font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .role-btn.active[data-role="marketer"] { color: var(--marketer-accent); }
+  .role-btn.active[data-role="developer"] { color: var(--developer-accent); }
+  .role-btn.active[data-role="founder"] { color: var(--founder-accent); }
+
+  /* ── WELCOME ── */
+  .welcome-card { padding: 44px 40px; text-align: center; }
+  .welcome-emoji { font-size: 44px; margin-bottom: 14px; }
+  .welcome-card h2 { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; margin-bottom: 10px; }
+  .welcome-card .welcome-msg { font-size: 15px; color: #555; max-width: 440px; margin: 0 auto 24px; line-height: 1.6; }
+  .welcome-card .next-btn {
+    display: inline-block; padding: 11px 30px;
+    background: var(--green); color: white; border-radius: 10px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px;
+    text-decoration: none; border: none; cursor: pointer; transition: background 0.2s;
+  }
+  .welcome-card .next-btn:hover { background: var(--green-dark); }
+  .role-pill {
+    display: inline-block; padding: 4px 13px; border-radius: 20px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; margin-bottom: 14px;
+  }
+  .role-pill.marketer { background: #fff0eb; color: var(--marketer-accent); }
+  .role-pill.developer { background: #eff6ff; color: var(--developer-accent); }
+  .role-pill.founder { background: #f5f3ff; color: var(--founder-accent); }
+
+  /* ── DASHBOARD NAV ── */
+  .dashboard-nav {
+    background: white; border-bottom: 1.5px solid var(--gray-mid);
+    padding: 0 22px; display: flex; align-items: center;
+    justify-content: space-between; height: 52px;
+  }
+  .nav-left { display: flex; align-items: center; gap: 24px; }
+  .nav-logo { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+  .nav-links { display: flex; gap: 18px; list-style: none; }
+  .nav-links li a { font-size: 13px; color: #666; text-decoration: none; font-weight: 500; }
+  .nav-links li a.active { color: var(--black); font-weight: 600; }
+  .upgrade-btn {
+    padding: 6px 14px; background: var(--black); color: var(--yellow);
+    border-radius: 7px; font-size: 12px; font-weight: 700;
+    font-family: 'Syne', sans-serif; border: none; cursor: pointer;
+  }
+  .dashboard-body { padding: 24px 22px; background: var(--gray); min-height: 400px; }
+
+  /* ── ROLE BANNER ── */
+  .role-banner {
+    border-radius: 11px; padding: 16px 20px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+    animation: fadeSlide 0.35s ease;
+  }
+  .role-banner.marketer { background: linear-gradient(135deg,#fff3ee,#ffe8dc); border: 1.5px solid #ffd0bc; }
+  .role-banner.developer { background: linear-gradient(135deg,#eff6ff,#dbeafe); border: 1.5px solid #bfdbfe; }
+  .role-banner.founder { background: linear-gradient(135deg,#f5f3ff,#ede9fe); border: 1.5px solid #ddd6fe; }
+  .role-banner-icon { font-size: 26px; }
+  .role-banner-text h3 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; margin-bottom: 2px; }
+  .role-banner-text p { font-size: 12.5px; color: #555; }
+  .role-banner-text .start-link { font-size: 12.5px; font-weight: 600; text-decoration: none; margin-top: 3px; display: inline-block; }
+  .marketer .start-link { color: var(--marketer-accent); }
+  .developer .start-link { color: var(--developer-accent); }
+  .founder .start-link { color: var(--founder-accent); }
+
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── TOOLS GRID ── */
+  .tools-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-bottom: 16px; animation: fadeSlide 0.35s ease 0.08s both; }
+  .tool-card {
+    background: white; border-radius: 11px; padding: 16px 18px;
+    border: 1.5px solid var(--gray-mid); position: relative;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .tool-card:hover { border-color: #ccc; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .tool-card.featured { border-color: var(--green); box-shadow: 0 0 0 3px rgba(76,175,125,0.1); }
+  .tool-card.muted { opacity: 0.5; }
+  .featured-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--green); color: white;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; padding: 3px 8px; border-radius: 20px;
+  }
+  .tool-icon { font-size: 24px; margin-bottom: 8px; }
+  .tool-card h4 { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .tool-card p { font-size: 12px; color: #777; line-height: 1.4; margin-bottom: 10px; }
+  .tool-action {
+    display: inline-block; padding: 6px 14px; border-radius: 7px;
+    font-size: 12px; font-weight: 600; border: 1.5px solid;
+    cursor: pointer; background: transparent; font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .tool-action.primary { background: var(--green); border-color: var(--green); color: white; }
+  .tool-action.primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+  .tool-action.secondary { border-color: #ddd; color: #555; }
+  .tool-action.secondary:hover { border-color: #aaa; color: var(--black); }
+
+  /* ── FIRST OUTPUT (marketer aha moment) ── */
+  .first-output {
+    background: white; border-radius: 11px; border: 1.5px solid var(--green);
+    padding: 16px 20px; margin-bottom: 16px;
+    animation: fadeSlide 0.35s ease 0.16s both;
+    box-shadow: 0 0 0 3px rgba(76,175,125,0.08);
+  }
+  .first-output-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .output-badge {
+    background: var(--green); color: white;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; padding: 3px 10px; border-radius: 20px;
+  }
+  .first-output-header p { font-size: 13px; color: #555; }
+  .output-preview {
+    display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px;
+  }
+  .output-img {
+    flex-shrink: 0; width: 160px; height: 90px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11.5px; font-weight: 700; color: white; text-align: center;
+    padding: 10px; line-height: 1.3; position: relative; overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+  .output-img .output-label {
+    position: absolute; bottom: 6px; right: 6px;
+    background: rgba(0,0,0,0.5); font-size: 9px;
+    padding: 2px 6px; border-radius: 4px; letter-spacing: 0.05em;
+  }
+  .output-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .output-action {
+    padding: 7px 16px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; border: 1.5px solid;
+    transition: all 0.15s;
+  }
+  .output-action.dl { background: var(--green); border-color: var(--green); color: white; }
+  .output-action.dl:hover { background: var(--green-dark); }
+  .output-action.more { border-color: #ddd; background: transparent; color: #555; }
+  .output-action.more:hover { border-color: #aaa; }
+
+  /* ── FOUNDER ACTIONS ── */
+  .founder-actions {
+    display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 16px; animation: fadeSlide 0.35s ease 0.08s both;
+  }
+  .action-row {
+    background: white; border-radius: 11px; border: 1.5px solid var(--gray-mid);
+    padding: 14px 18px; display: flex; align-items: center;
+    justify-content: space-between; gap: 16px;
+    transition: border-color 0.2s;
+  }
+  .action-row:hover { border-color: #bbb; }
+  .action-row.priority { border-color: var(--founder-accent); box-shadow: 0 0 0 3px rgba(124,58,237,0.07); }
+  .action-row-left { display: flex; align-items: center; gap: 12px; }
+  .action-icon { font-size: 22px; }
+  .action-row h4 { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .action-row p { font-size: 12px; color: #777; }
+  .action-row .priority-tag {
+    font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--founder-accent); margin-bottom: 3px;
+  }
+  .action-cta {
+    flex-shrink: 0; padding: 7px 16px; border-radius: 7px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; border: 1.5px solid; white-space: nowrap;
+    background: transparent; transition: all 0.15s;
+  }
+  .action-cta.main { background: var(--founder-accent); border-color: var(--founder-accent); color: white; }
+  .action-cta.main:hover { background: #6d28d9; }
+  .action-cta.sec { border-color: #ddd; color: #555; }
+  .action-cta.sec:hover { border-color: #aaa; color: var(--black); }
+
+  /* ── DEV CODE ── */
+  .code-card {
+    background: #1e1e2e; border-radius: 11px; padding: 18px 20px;
+    margin-bottom: 14px; animation: fadeSlide 0.35s ease 0.08s both; position: relative;
+  }
+  .code-card .code-label { font-size: 10.5px; color: #888; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; font-weight: 600; }
+  .code-card pre { font-family: 'Monaco','Courier New',monospace; font-size: 12px; color: #cdd6f4; line-height: 1.6; white-space: pre; overflow-x: auto; }
+  .code-card pre .kw { color: #cba6f7; }
+  .code-card pre .str { color: #a6e3a1; }
+  .code-card pre .key { color: #89dceb; }
+  .code-card pre .val { color: #fab387; }
+  .copy-btn {
+    position: absolute; top: 14px; right: 14px;
+    background: rgba(255,255,255,0.1); border: none; color: #888;
+    font-size: 11px; padding: 4px 9px; border-radius: 5px;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.15); color: #ccc; }
+
+  /* ── TEMPLATE STRIP ── */
+  .template-strip { background: white; border-radius: 11px; padding: 14px 18px; border: 1.5px solid var(--gray-mid); animation: fadeSlide 0.35s ease 0.12s both; }
+  .template-strip h4 { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+  .template-thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .tmpl-thumb {
+    flex-shrink: 0; width: 100px; height: 62px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 600; color: white; text-align: center; padding: 7px; line-height: 1.3;
+  }
+
+  /* ── CREDITS BAR ── */
+  .credits-bar { background: white; border-radius: 11px; padding: 14px 18px; border: 1.5px solid var(--gray-mid); animation: fadeSlide 0.35s ease 0.18s both; }
+  .credits-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .credits-bar h4 { font-size: 13px; font-weight: 600; }
+  .credits-bar .credits-count { font-size: 12.5px; color: var(--text-muted); }
+  .progress-track { height: 5px; background: var(--gray-mid); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 3px; width: 0; }
+
+  /* ── TRANSITION FLOW ── */
+  .flow-transition {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; margin: 12px 0; flex-wrap: wrap;
+  }
+  .flow-step {
+    background: white; border: 1.5px solid var(--gray-mid); border-radius: 8px;
+    padding: 8px 16px; font-size: 12.5px; font-weight: 600; color: #555;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .flow-step.done { border-color: var(--green); color: var(--green); }
+  .flow-step.done::before { content: '✓'; font-weight: 700; }
+  .flow-step.active { border-color: var(--black); color: var(--black); background: var(--yellow); }
+  .flow-arrow { color: #bbb; padding: 0 6px; font-size: 14px; }
+  .flow-note { text-align: center; font-size: 12px; color: var(--green-dark); font-weight: 600; margin-top: 6px; width: 100%; }
+
+  /* ── DIVIDER ── */
+  .section-divider { border: none; border-top: 1.5px dashed var(--gray-mid); margin: 28px 0; }
+
+  /* ── BOTTOM NOTE ── */
+  .bottom-note {
+    background: var(--black); color: white; border-radius: 14px;
+    padding: 28px 32px; margin-top: 36px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 20px; flex-wrap: wrap;
+  }
+  .bottom-note h3 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: var(--yellow); margin-bottom: 6px; }
+  .bottom-note p { font-size: 13px; color: #aaa; line-height: 1.5; max-width: 460px; }
+
+  /* ── PLACEHOLDER ── */
+  .placeholder { padding: 36px; text-align: center; color: var(--text-muted); border-radius: 14px; border: 1.5px dashed var(--gray-mid); }
+  .placeholder .ph-icon { font-size: 32px; margin-bottom: 10px; }
+  .placeholder p { font-size: 13.5px; }
+
+  @media (max-width: 640px) {
+    .signup-right { display: none; }
+    .tools-grid { grid-template-columns: 1fr; }
+    .impact-metrics { gap: 20px; }
+    .bottom-note { flex-direction: column; }
+    .impact-bar { flex-direction: column; align-items: flex-start; }
+    .impact-bar .built-by { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── IMPACT BAR ── -->
+<div class="impact-bar">
+  <div>
+    <div class="label">Expected Impact</div>
+    <div class="impact-metrics">
+      <div class="metric">
+        <div class="num">~10 min <span style="color:#555;font-size:18px;">→</span> <span style="color:var(--green)">~2 min</span></div>
+        <div class="desc">Time-to-first-value for new users</div>
+      </div>
+      <div class="metric">
+        <div class="num" style="color:var(--green);">↑ Activation</div>
+        <div class="desc">Users reach their aha moment before dropping off</div>
+      </div>
+      <div class="metric">
+        <div class="num" style="color:var(--yellow);">0 new code</div>
+        <div class="desc">Role data already collected — just needs to be used</div>
+      </div>
+    </div>
+  </div>
+  <div class="built-by">
+    <strong>Uday Parmar</strong>
+    Growth audit · bannerbear.com<br>
+    <a href="https://github.com/Accidental-MVP" style="color:#555;font-size:11px;">github.com/Accidental-MVP</a>
+  </div>
+</div>
+
+<!-- ── HEADER ── -->
+<div class="demo-header">
+  <span class="tag">Growth Audit — Onboarding</span>
+  <h1>Bannerbear asks your role at signup.<br>Then ignores it completely.</h1>
+  <p>Every new user lands on the same blank dashboard. This demo shows what happens when you use the data you already collect.</p>
+</div>
+
+<div class="container">
+
+  <!-- STEP 1 -->
+  <div class="step-label">
+    <div class="step-num">1</div>
+    <div>
+      <div class="step-title">Signup</div>
+      <div class="step-desc">Role is collected here — but never used downstream</div>
+    </div>
+  </div>
+
+  <div class="callout problem">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Now:</strong> Developer, Marketer, and Founder all land on the identical blank dashboard regardless of what they picked.</div>
+  </div>
+  <div class="callout fix">
+    <span class="callout-icon">✅</span>
+    <div><strong>Fix:</strong> Use the role to route each user to the fastest path to their first win.</div>
+  </div>
+
+  <div class="card">
+    <div class="signup-wrap">
+      <div class="signup-left">
+        <h2>Create New Account</h2>
+        <div class="free-badge">Free Trial — No Credit Card Required</div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" value="jon@example.com" readonly>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" value="••••••••••••">
+          <div class="hint">12 characters minimum</div>
+        </div>
+        <div class="role-highlight">
+          <strong>✦ Your Role — pick one to see the difference</strong>
+          In the current product this field does nothing after signup. In this demo it does everything.
+        </div>
+        <div class="form-group">
+          <label>Your Role</label>
+          <select id="signup-role" onchange="updateRole(this.value)">
+            <option value="">Select your role...</option>
+            <option value="marketer">Marketer</option>
+            <option value="developer">Developer</option>
+            <option value="founder">Founder</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="proceedToWelcome()">Create Account →</button>
+      </div>
+      <div class="signup-right">
+        <div class="bear-logo">🐻</div>
+        <h3>Welcome to Bannerbear</h3>
+        <p>Auto-generate images, videos and banners at scale — with or without code.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- STEP 2 -->
+  <div class="step-label">
+    <div class="step-num">2</div>
+    <div>
+      <div class="step-title">Welcome Screen + Auto-login</div>
+      <div class="step-desc">No extra sign-in step — user goes straight into the product</div>
+    </div>
+  </div>
+
+  <div class="callout problem">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Now:</strong> After confirming email, users are dropped onto a Sign In page and must log in again manually.</div>
+  </div>
+  <div class="callout fix">
+    <span class="callout-icon">✅</span>
+    <div><strong>Fix:</strong> Auto-login after confirmation. One sentence of direction, matched to role. Straight into the product.</div>
+  </div>
+
+  <div id="welcome-placeholder" class="placeholder">
+    <div class="ph-icon">👆</div>
+    <p>Select a role above and click "Create Account" to see the personalized welcome</p>
+  </div>
+
+  <div id="role-selector-welcome" style="display:none;">
+    <div class="role-switcher-wrap">
+      <p>Switch roles to compare →</p>
+      <div class="role-switcher">
+        <button class="role-btn active" data-role="marketer" onclick="switchRole('marketer','welcome')">📣 Marketer</button>
+        <button class="role-btn" data-role="developer" onclick="switchRole('developer','welcome')">⌨️ Developer</button>
+        <button class="role-btn" data-role="founder" onclick="switchRole('founder','welcome')">🚀 Founder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Marketer Welcome -->
+  <div class="card" id="welcome-marketer" style="display:none;">
+    <div class="welcome-card">
+      <div class="role-pill marketer">Marketer</div>
+      <div class="welcome-emoji">🎉</div>
+      <h2>You're in — let's automate.</h2>
+      <p class="welcome-msg">No code needed. Pick a template, connect Zapier or Airtable, and your images generate themselves. Your first one takes under 3 minutes.</p>
+      <button class="next-btn" onclick="showDashboard('marketer')">Start with a Template →</button>
+    </div>
+  </div>
+
+  <!-- Developer Welcome -->
+  <div class="card" id="welcome-developer" style="display:none;">
+    <div class="welcome-card">
+      <div class="role-pill developer">Developer</div>
+      <div class="welcome-emoji">⚡</div>
+      <h2>API ready. Let's generate.</h2>
+      <p class="welcome-msg">Your API key is waiting. Create a project, hit the endpoint, and you'll have auto-generated images inside your app in minutes.</p>
+      <button class="next-btn" onclick="showDashboard('developer')" style="background:var(--developer-accent);">View API Quickstart →</button>
+    </div>
+  </div>
+
+  <!-- Founder Welcome -->
+  <div class="card" id="welcome-founder" style="display:none;">
+    <div class="welcome-card">
+      <div class="role-pill founder">Founder</div>
+      <div class="welcome-emoji">📈</div>
+      <h2>Let's scale your content.</h2>
+      <p class="welcome-msg">Teams using Bannerbear generate hundreds of on-brand assets automatically. Here's what to set up first to see results this week.</p>
+      <button class="next-btn" onclick="showDashboard('founder')" style="background:var(--founder-accent);">See What to Do First →</button>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- STEP 3 -->
+  <div class="step-label">
+    <div class="step-num">3</div>
+    <div>
+      <div class="step-title">Personalized Dashboard</div>
+      <div class="step-desc">Each role gets a different starting point — same product, different path</div>
+    </div>
+  </div>
+
+  <div id="dashboard-placeholder" class="placeholder">
+    <div class="ph-icon">👆</div>
+    <p>Complete Steps 1 & 2 to see the dashboard — or use the switcher below</p>
+  </div>
+
+  <div id="role-selector-dashboard" style="display:none;">
+    <div class="role-switcher-wrap">
+      <p>Switch roles to compare all three experiences instantly →</p>
+      <div class="role-switcher">
+        <button class="role-btn active" data-role="marketer" onclick="switchRole('marketer','dashboard')">📣 Marketer</button>
+        <button class="role-btn" data-role="developer" onclick="switchRole('developer','dashboard')">⌨️ Developer</button>
+        <button class="role-btn" data-role="founder" onclick="switchRole('founder','dashboard')">🚀 Founder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARKETER DASHBOARD -->
+  <div class="card" id="dashboard-marketer" style="display:none;">
+    <div class="dashboard-nav">
+      <div class="nav-left">
+        <div class="nav-logo">🐻 Bannerbear</div>
+        <ul class="nav-links">
+          <li><a href="#" class="active">Dashboard</a></li>
+          <li><a href="#">Templates</a></li>
+          <li><a href="#">Logs</a></li>
+        </ul>
+      </div>
+      <button class="upgrade-btn">Upgrade</button>
+    </div>
+    <div class="dashboard-body">
+      <div class="role-banner marketer">
+        <div class="role-banner-icon">📣</div>
+        <div class="role-banner-text">
+          <h3>Hey Marketer — pick a template and automate it.</h3>
+          <p>No code needed. Connect Zapier or Airtable and your images create themselves.</p>
+        </div>
+      </div>
+
+      <!-- AHA MOMENT: first output preview -->
+      <div class="first-output">
+        <div class="first-output-header">
+          <span class="output-badge">✓ Example Output</span>
+          <p>This is what your automated images look like — generated from a template in one click.</p>
+        </div>
+        <div class="output-preview">
+          <div class="output-img" style="background:linear-gradient(135deg,#ff6b35,#f7931e);">
+            NEW BLOG POST<br><br><span style="font-size:9px;opacity:0.8;">The Power of<br>Consistency</span>
+            <div class="output-label">1080×1080</div>
+          </div>
+          <div class="output-img" style="background:linear-gradient(135deg,#2563eb,#60a5fa);">
+            YOUTUBE<br>THUMBNAIL<br><br><span style="font-size:9px;opacity:0.8;">Episode 24</span>
+            <div class="output-label">1280×720</div>
+          </div>
+          <div class="output-img" style="background:linear-gradient(135deg,#7c3aed,#c4b5fd);">
+            QUOTE CARD<br><br><span style="font-size:9px;opacity:0.8;">"Great products<br>grow themselves"</span>
+            <div class="output-label">1080×1080</div>
+          </div>
+          <div class="output-img" style="background:linear-gradient(135deg,#059669,#6ee7b7);">
+            PRODUCT<br>BANNER<br><br><span style="font-size:9px;opacity:0.8;">Sale ends Friday</span>
+            <div class="output-label">1200×628</div>
+          </div>
+        </div>
+        <div class="output-actions">
+          <button class="output-action dl">↓ Download</button>
+          <button class="output-action more">Browse Templates →</button>
+        </div>
+      </div>
+
+      <div class="tools-grid">
+        <div class="tool-card featured">
+          <span class="featured-badge">Start Here</span>
+          <div class="tool-icon">⚡</div>
+          <h4>Nocode Automation</h4>
+          <p>Auto-generate images via Zapier or Airtable. Zero code.</p>
+          <button class="tool-action primary">Create Automation</button>
+        </div>
+        <div class="tool-card featured">
+          <span class="featured-badge">Or Here</span>
+          <div class="tool-icon">🎨</div>
+          <h4>Browse Templates</h4>
+          <p>100+ ready templates for social posts, thumbnails, banners.</p>
+          <button class="tool-action primary">Browse Templates</button>
+        </div>
+        <div class="tool-card muted">
+          <div class="tool-icon">🐦</div>
+          <h4>Tweet Image</h4>
+          <p>Turn any tweet into a shareable image automatically.</p>
+          <button class="tool-action secondary">Generate</button>
+        </div>
+        <div class="tool-card muted">
+          <div class="tool-icon">⌨️</div>
+          <h4>API Integration</h4>
+          <p>For developers — connect via REST API.</p>
+          <button class="tool-action secondary">View Docs</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEVELOPER DASHBOARD -->
+  <div class="card" id="dashboard-developer" style="display:none;">
+    <div class="dashboard-nav">
+      <div class="nav-left">
+        <div class="nav-logo">🐻 Bannerbear</div>
+        <ul class="nav-links">
+          <li><a href="#" class="active">Dashboard</a></li>
+          <li><a href="#">Projects</a></li>
+          <li><a href="#">Templates</a></li>
+          <li><a href="#">Logs</a></li>
+        </ul>
+      </div>
+      <button class="upgrade-btn">Upgrade</button>
+    </div>
+    <div class="dashboard-body">
+      <div class="role-banner developer">
+        <div class="role-banner-icon">⌨️</div>
+        <div class="role-banner-text">
+          <h3>Hey Developer — your API key is ready.</h3>
+          <p>Create a project, grab your key, start generating images programmatically.</p>
+        </div>
+      </div>
+      <div class="code-card">
+        <div class="code-label">Quickstart — generate your first image</div>
+        <button class="copy-btn">Copy</button>
+        <pre><span class="kw">const</span> bb = <span class="kw">new</span> Bannerbear(<span class="str">"YOUR_API_KEY"</span>);
+
+<span class="kw">const</span> image = <span class="kw">await</span> bb.create_image(TEMPLATE_ID, {
+  <span class="key">"modifications"</span>: [
+    { <span class="key">"name"</span>: <span class="str">"headline"</span>, <span class="key">"text"</span>: <span class="val">"Hello World!"</span> }
+  ]
+});
+
+console.log(image.image_url); <span class="str">// ✓ Your image URL</span></pre>
+      </div>
+      <div class="tools-grid">
+        <div class="tool-card featured">
+          <span class="featured-badge">Step 1</span>
+          <div class="tool-icon">🔑</div>
+          <h4>Create a Project</h4>
+          <p>Projects hold your templates and generate your API key.</p>
+          <button class="tool-action primary">Create Project</button>
+        </div>
+        <div class="tool-card featured">
+          <span class="featured-badge">Step 2</span>
+          <div class="tool-icon">📖</div>
+          <h4>API Reference</h4>
+          <p>Full REST docs — images, videos, multi-image, collections.</p>
+          <button class="tool-action primary">View Docs</button>
+        </div>
+        <div class="tool-card muted">
+          <div class="tool-icon">🧪</div>
+          <h4>Playground</h4>
+          <p>Test generation without writing code first.</p>
+          <button class="tool-action secondary">Open</button>
+        </div>
+        <div class="tool-card muted">
+          <div class="tool-icon">⚡</div>
+          <h4>Nocode</h4>
+          <p>Zapier and Make integrations if you prefer.</p>
+          <button class="tool-action secondary">View</button>
+        </div>
+      </div>
+      <div class="credits-bar">
+        <div class="credits-header">
+          <h4>Free Trial Credits</h4>
+          <span class="credits-count">30 credits ≈ 30 test images</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOUNDER DASHBOARD -->
+  <div class="card" id="dashboard-founder" style="display:none;">
+    <div class="dashboard-nav">
+      <div class="nav-left">
+        <div class="nav-logo">🐻 Bannerbear</div>
+        <ul class="nav-links">
+          <li><a href="#" class="active">Dashboard</a></li>
+          <li><a href="#">Projects</a></li>
+          <li><a href="#">Templates</a></li>
+          <li><a href="#">Logs</a></li>
+        </ul>
+      </div>
+      <button class="upgrade-btn">Upgrade</button>
+    </div>
+    <div class="dashboard-body">
+      <div class="role-banner founder">
+        <div class="role-banner-icon">🚀</div>
+        <div class="role-banner-text">
+          <h3>Three things to get value from Bannerbear this week.</h3>
+          <p>Each one takes under 10 minutes. Start with #1.</p>
+        </div>
+      </div>
+
+      <div class="founder-actions">
+        <div class="action-row priority">
+          <div class="action-row-left">
+            <div class="action-icon">🎨</div>
+            <div>
+              <div class="priority-tag">Do this first</div>
+              <h4>Generate your first campaign asset</h4>
+              <p>Pick a template, customize it, download in 2 minutes. No design skills needed.</p>
+            </div>
+          </div>
+          <button class="action-cta main">Browse Templates →</button>
+        </div>
+        <div class="action-row">
+          <div class="action-row-left">
+            <div class="action-icon">👥</div>
+            <div>
+              <h4>Invite one teammate</h4>
+              <p>Add your designer or marketer so they can build templates directly.</p>
+            </div>
+          </div>
+          <button class="action-cta sec">Invite →</button>
+        </div>
+        <div class="action-row">
+          <div class="action-row-left">
+            <div class="action-icon">⚡</div>
+            <div>
+              <h4>Set up one automation</h4>
+              <p>Connect Zapier or Airtable — new blog post publishes → banner auto-generates.</p>
+            </div>
+          </div>
+          <button class="action-cta sec">Set Up →</button>
+        </div>
+      </div>
+
+      <div class="credits-bar">
+        <div class="credits-header">
+          <h4>Free Trial — 30 credits</h4>
+          <span class="credits-count">Enough to build 3 full workflows</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NOTE -->
+  <div class="bottom-note">
+    <div>
+      <h3>The fix uses data you already have.</h3>
+      <p>Bannerbear already asks for role at signup. This demo shows what happens when that data actually drives the experience — faster activation, less drop-off, more users reaching their first win.</p>
+    </div>
+    <div style="text-align:right; flex-shrink:0;">
+      <div style="font-size:13px; color:#555; margin-bottom:4px;">Built by</div>
+      <div style="font-family:'Syne',sans-serif; font-size:18px; font-weight:800; color:var(--yellow);">Uday Parmar</div>
+      <a href="https://github.com/Accidental-MVP" style="font-size:12px; color:#555;">github.com/Accidental-MVP</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let currentRole = null;
+
+  function updateRole(role) { currentRole = role; }
+
+  function proceedToWelcome() {
+    if (!currentRole) { alert('Please select your role first!'); return; }
+    document.getElementById('welcome-placeholder').style.display = 'none';
+    ['marketer','developer','founder'].forEach(r => document.getElementById('welcome-'+r).style.display = 'none');
+    document.getElementById('welcome-'+currentRole).style.display = 'block';
+    document.getElementById('role-selector-welcome').style.display = 'block';
+    updateSwitcher(currentRole, 'welcome');
+    document.getElementById('welcome-'+currentRole).scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  function showDashboard(role) {
+    currentRole = role;
+    document.getElementById('dashboard-placeholder').style.display = 'none';
+    ['marketer','developer','founder'].forEach(r => document.getElementById('dashboard-'+r).style.display = 'none');
+    document.getElementById('dashboard-'+role).style.display = 'block';
+    document.getElementById('role-selector-dashboard').style.display = 'block';
+    updateSwitcher(role, 'dashboard');
+    document.getElementById('dashboard-'+role).scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function switchRole(role, section) {
+    currentRole = role;
+    if (section === 'welcome') {
+      ['marketer','developer','founder'].forEach(r => document.getElementById('welcome-'+r).style.display = 'none');
+      document.getElementById('welcome-'+role).style.display = 'block';
+    } else {
+      ['marketer','developer','founder'].forEach(r => document.getElementById('dashboard-'+r).style.display = 'none');
+      document.getElementById('dashboard-'+role).style.display = 'block';
+    }
+    updateSwitcher(role, section);
+  }
+
+  function updateSwitcher(role, section) {
+    const wrap = section === 'welcome'
+      ? document.getElementById('role-selector-welcome')
+      : document.getElementById('role-selector-dashboard');
+    if (!wrap) return;
+    wrap.querySelectorAll('.role-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.role === role));
+  }
+
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 1500);
+    });
+  });
+</script>
+</body>
+</html>
